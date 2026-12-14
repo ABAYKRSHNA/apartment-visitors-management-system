@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Metric Telemetry Cards -->
+<div class="row g-4 mb-4">
+    <!-- Card 1: Total Visits -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 position-relative overflow-hidden">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-uppercase fw-bold text-muted small font-mono" style="letter-spacing: 0.8px;">Total Logs Recorded</span>
+                    <h2 class="display-5 fw-bold mb-0 mt-2 text-dark font-mono">{{ total_visits }}</h2>
+                    <span class="badge rounded-pill bg-light text-primary border font-mono mt-2" style="font-size:0.75rem;">
+                        <i class="bi bi-database me-1"></i> Synchronized
+                    </span>
+                </div>
+                <div class="rounded-4 p-3 shadow-sm" style="background: var(--tg-gradient-primary); color: #fff;">
+                    <i class="bi bi-shield-check fs-2"></i>
+                </div>
+            </div>
+            <div class="position-absolute bottom-0 start-0 w-100" style="height: 4px; background: var(--tg-gradient-primary);"></div>
+        </div>
+    </div>
+
+    <!-- Card 2: Active Inside -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 position-relative overflow-hidden">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-uppercase fw-bold text-muted small font-mono" style="letter-spacing: 0.8px;">Active Inside Campus</span>
+                    <h2 class="display-5 fw-bold mb-0 mt-2 text-success font-mono">{{ active_count }}</h2>
+                    <span class="badge rounded-pill bg-light text-success border font-mono mt-2" style="font-size:0.75rem;">
+                        <i class="bi bi-broadcast me-1"></i> Real-Time Tracking
+                    </span>
+                </div>
+                <div class="rounded-4 p-3 shadow-sm" style="background: var(--tg-emerald-gradient); color: #fff;">
+                    <i class="bi bi-door-open-fill fs-2"></i>
+                </div>
+            </div>
+            <div class="position-absolute bottom-0 start-0 w-100" style="height: 4px; background: var(--tg-emerald-gradient);"></div>
+        </div>
+    </div>
+
+    <!-- Card 3: Overstay Alerts -->
+    <div class="col-md-4">
+        <div class="glass-card p-4 position-relative overflow-hidden">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="text-uppercase fw-bold text-muted small font-mono" style="letter-spacing: 0.8px;">Overstay Violations</span>
+                    <h2 class="display-5 fw-bold mb-0 mt-2 {% if overstay_count > 0 %}text-danger{% else %}text-muted{% endif %} font-mono">{{ overstay_count }}</h2>
+                    <span class="badge rounded-pill {% if overstay_count > 0 %}bg-danger text-white{% else %}bg-light text-secondary border{% endif %} font-mono mt-2" style="font-size:0.75rem;">
+                        <i class="bi bi-clock-history me-1"></i> Threshold: 2+ Hrs
+                    </span>
+                </div>
+                <div class="rounded-4 p-3 shadow-sm" style="background: {% if overstay_count > 0 %}var(--tg-rose-gradient){% else %}linear-gradient(135deg, #94a3b8, #cbd5e1){% endif %}; color: #fff;">
+                    <i class="bi bi-exclamation-octagon-fill fs-2"></i>
+                </div>
+            </div>
+            <div class="position-absolute bottom-0 start-0 w-100" style="height: 4px; background: {% if overstay_count > 0 %}var(--tg-rose-gradient){% else %}#cbd5e1{% endif %};"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Table Card -->
+<div class="glass-card overflow-hidden">
+    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-radar text-primary"></i> Live Perimeter Access Monitor
+            </h5>
+        </div>
+        <a href="/checkin" class="btn btn-gradient btn-sm"><i class="bi bi-plus-lg me-1"></i> Fast Check-in</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light font-mono small text-muted text-uppercase" style="letter-spacing: 0.5px;">
+                <tr>
+                    <th class="ps-4 py-3">Digital Token</th>
+                    <th>Visitor Information</th>
+                    <th>Destination Flat</th>
+                    <th>Assigned Gate & Bay</th>
+                    <th>Entry Timestamp</th>
+                    <th>Access State</th>
+                    <th class="text-end pe-4">Command</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if visitors %}
+                    {% for v in visitors %}
+                    <tr class="{% if v.Minutes_Elapsed > (v.Expected_Duration_Hours * 60) %}bg-danger-subtle{% endif %}">
+                        <td class="ps-4">
+                            <span class="badge font-mono px-2.5 py-1.5 shadow-sm text-dark bg-light border" style="font-size: 0.8rem;">
+                                {{ v.Pass_Token }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width:36px; height:36px; background:#eff6ff; color:#0052D4; font-size:0.85rem;">
+                                    {{ v.Visitor_Name[:1] }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ v.Visitor_Name }}</div>
+                                    <div class="small text-muted font-mono">{{ v.Visitor_Phone }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge px-2.5 py-1.5 font-mono shadow-sm" style="background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;">
+                                Flat {{ v.Flat_Number }}
+                            </span>
+                            <div class="small text-muted mt-1">{{ v.Block_Name }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-secondary border">{{ v.Gate_No }}</span>
+                            <span class="badge font-mono" style="background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">
+                                {{ v.Parking_Slot if v.Parking_Slot else 'No Slot' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="text-dark font-mono small">{{ v.Entry_Time }}</div>
+                            <small class="text-muted font-mono">{{ v.Minutes_Elapsed }}m elapsed</small>
+                        </td>
+                        <td>
+                            {% if v.Minutes_Elapsed > (v.Expected_Duration_Hours * 60) %}
+                                <span class="badge rounded-pill px-3 py-1.5 font-mono shadow-sm" style="background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca;">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> OVERSTAY
+                                </span>
+                            {% else %}
+                                <span class="badge rounded-pill px-3 py-1.5 font-mono shadow-sm" style="background-color: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;">
+                                    <i class="bi bi-check-circle-fill me-1"></i> AUTHORIZED
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="/pass/{{ v.Visit_ID }}" class="btn btn-sm btn-outline-secondary me-1 px-2.5 rounded-3" title="Digital Gate Pass">
+                                <i class="bi bi-qr-code"></i> Pass
+                            </a>
+                            <a href="/checkout/{{ v.Visit_ID }}" class="btn btn-sm btn-outline-danger px-2.5 rounded-3">
+                                Check Out
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-shield-check fs-1 text-primary opacity-50 d-block mb-2"></i>
+                            <span class="fw-semibold">All Gates Clear — No active visitors logged currently.</span>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

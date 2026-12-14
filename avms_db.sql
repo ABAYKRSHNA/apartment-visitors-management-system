@@ -1,0 +1,96 @@
+-- AVMS database rebuilt from app.py
+DROP DATABASE IF EXISTS avms_db;
+CREATE DATABASE avms_db;
+USE avms_db;
+
+CREATE TABLE APARTMENT (
+  Apartment_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Apartment_Name VARCHAR(100) NOT NULL,
+  Address VARCHAR(255)
+);
+
+CREATE TABLE BLOCK (
+  Block_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Apartment_ID INT NOT NULL,
+  Block_Name VARCHAR(50) NOT NULL,
+  FOREIGN KEY (Apartment_ID) REFERENCES APARTMENT(Apartment_ID)
+);
+
+CREATE TABLE FLAT (
+  Flat_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Block_ID INT NOT NULL,
+  Flat_Number VARCHAR(10) NOT NULL,
+  FOREIGN KEY (Block_ID) REFERENCES BLOCK(Block_ID)
+);
+
+CREATE TABLE RESIDENT (
+  Resident_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Flat_ID INT,
+  Name VARCHAR(100) NOT NULL,
+  Phone VARCHAR(15),
+  FOREIGN KEY (Flat_ID) REFERENCES FLAT(Flat_ID)
+);
+
+CREATE TABLE SECURITY_GUARD (
+  Guard_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Name VARCHAR(100) NOT NULL,
+  Username VARCHAR(50) NOT NULL UNIQUE,
+  Password_Hash VARCHAR(255) NOT NULL,
+  Shift VARCHAR(30) DEFAULT 'Gate 1'
+);
+
+CREATE TABLE VISITOR (
+  Visitor_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Name VARCHAR(100) NOT NULL,
+  Phone VARCHAR(15) NOT NULL,
+  ID_Type VARCHAR(30),
+  ID_Number VARCHAR(50)
+);
+
+CREATE TABLE VEHICLE (
+  Vehicle_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Visitor_ID INT NOT NULL,
+  Vehicle_Number VARCHAR(20) NOT NULL,
+  Vehicle_Type VARCHAR(20),
+  FOREIGN KEY (Visitor_ID) REFERENCES VISITOR(Visitor_ID)
+);
+
+CREATE TABLE VISIT_RECORD (
+  Visit_ID INT AUTO_INCREMENT PRIMARY KEY,
+  Pass_Token VARCHAR(40),
+  Visitor_ID INT NOT NULL,
+  Resident_ID INT NOT NULL,
+  Guard_ID INT NOT NULL,
+  Vehicle_ID INT NULL,
+  Entry_Time DATETIME NOT NULL,
+  Exit_Time DATETIME NULL,
+  Purpose VARCHAR(100),
+  Gate_No VARCHAR(20),
+  Parking_Slot VARCHAR(20),
+  Expected_Duration_Hours INT DEFAULT 2,
+  Status VARCHAR(20) DEFAULT 'Checked-In',
+  FOREIGN KEY (Visitor_ID) REFERENCES VISITOR(Visitor_ID),
+  FOREIGN KEY (Resident_ID) REFERENCES RESIDENT(Resident_ID),
+  FOREIGN KEY (Guard_ID) REFERENCES SECURITY_GUARD(Guard_ID),
+  FOREIGN KEY (Vehicle_ID) REFERENCES VEHICLE(Vehicle_ID)
+);
+
+DELIMITER //
+CREATE PROCEDURE CheckOutVisitor(IN p_visit_id INT)
+BEGIN
+  UPDATE VISIT_RECORD
+  SET Exit_Time = NOW(), Status = 'Checked-Out'
+  WHERE Visit_ID = p_visit_id AND Exit_Time IS NULL;
+END //
+DELIMITER ;
+
+-- Sample data
+INSERT INTO APARTMENT (Apartment_Name, Address) VALUES ('TruGate Residency', 'Chalakudy, Kerala');
+INSERT INTO BLOCK (Apartment_ID, Block_Name) VALUES (1,'Block A'),(1,'Block B');
+INSERT INTO FLAT (Block_ID, Flat_Number) VALUES (1,'101'),(1,'102'),(2,'201'),(2,'202');
+INSERT INTO RESIDENT (Flat_ID, Name, Phone) VALUES
+ (1,'Arun Kumar','9000000001'),(2,'Meera Nair','9000000002'),
+ (3,'Rahul Menon','9000000003'),(4,'Divya Thomas','9000000004');
+-- Login: guard1 / guard123  (app compares plain text)
+INSERT INTO SECURITY_GUARD (Name, Username, Password_Hash, Shift) VALUES
+ ('Suresh','guard1','guard123','Gate 1'),('Anil','guard2','guard123','Gate 2');

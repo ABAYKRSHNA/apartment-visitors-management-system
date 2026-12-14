@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <div class="card-slate p-4 h-100">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="rounded-circle p-1 px-2" style="background: #eff6ff; color: #2563eb;"><i class="bi bi-pie-chart-fill"></i></span>
+                Visitor Analytics: Breakdown by Purpose
+            </h6>
+            <div style="height: 240px; position: relative;">
+                <canvas id="purposeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-slate p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="fw-bold mb-2">Audit Registry Export</h6>
+                <p class="small text-muted">Generate full gate ledger reports structured for administrative audits and physical record-keeping.</p>
+            </div>
+            <button class="btn btn-outline-dark w-100" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Audit Register
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card-slate">
+    <div class="p-3 px-4 border-bottom bg-white" style="border-top-left-radius: 14px; border-top-right-radius: 14px;">
+        <h6 class="fw-bold mb-0">Master Gate Audit Log (Multi-Table JOIN)</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 font-mono small">
+            <thead class="table-light text-muted">
+                <tr>
+                    <th class="ps-4">Pass ID</th>
+                    <th>Visitor</th>
+                    <th>Phone</th>
+                    <th>Host</th>
+                    <th>Flat</th>
+                    <th>Vehicle</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="ps-4 fw-bold">{{ log.Pass_Token }}</td>
+                    <td class="font-sans fw-semibold">{{ log.Visitor_Name }}</td>
+                    <td>{{ log.Visitor_Phone }}</td>
+                    <td>{{ log.Resident_Host }}</td>
+                    <td>{{ log.Flat_Number }}</td>
+                    <td>{{ log.Vehicle_Number }}</td>
+                    <td>{{ log.Entry_Time }}</td>
+                    <td>{{ log.Exit_Time if log.Exit_Time else '--' }}</td>
+                    <td>
+                        <span class="badge {% if log.Status == 'Checked-In' %}bg-success{% elif log.Status == 'Checked-Out' %}bg-secondary{% else %}bg-danger{% endif %}">
+                            {{ log.Status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('purposeChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: [{% for p in purpose_data %}'{{ p.Purpose }}',{% endfor %}],
+            datasets: [{
+                data: [{% for p in purpose_data %}{{ p.count }},{% endfor %}],
+                backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+</script>
+{% endblock %}

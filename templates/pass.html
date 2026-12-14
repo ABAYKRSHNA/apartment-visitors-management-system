@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="glass-card p-4 p-md-5 border-0 shadow-lg" id="printablePass" style="background:#ffffff; border: 2px solid #e0e7ff !important;">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="TruGate" style="height: 52px; width: auto; border-radius: 8px;">
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark font-mono">TruGate</h4>
+                        <small class="text-muted fw-semibold font-mono" style="font-size:0.75rem;">OFFICIAL DIGITAL ACCESS CREDENTIAL</small>
+                    </div>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 font-mono" style="background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0;">
+                    <i class="bi bi-shield-fill-check me-1"></i> AUTHORIZED
+                </span>
+            </div>
+
+            <div class="row my-4 align-items-center">
+                <div class="col-7">
+                    <h4 class="fw-bold mb-1 text-dark">{{ pass_data.Visitor_Name }}</h4>
+                    <p class="text-primary fw-bold font-mono mb-3">{{ pass_data.Pass_Token }}</p>
+                    <div class="small text-secondary lh-lg">
+                        <strong>Phone:</strong> {{ pass_data.Visitor_Phone }}<br>
+                        <strong>Destination:</strong> {{ pass_data.Resident_Name }} (Flat {{ pass_data.Flat_Number }}, {{ pass_data.Block_Name }})<br>
+                        <strong>Purpose:</strong> {{ pass_data.Purpose }}<br>
+                        <strong>Guard In Charge:</strong> {{ pass_data.Guard_Name }} ({{ pass_data.Gate_No }})<br>
+                        <strong>Timestamp:</strong> {{ pass_data.Entry_Time }}
+                    </div>
+                </div>
+                <div class="col-5 text-center">
+                    <div class="p-3 bg-white rounded-4 border shadow-sm d-inline-block">
+                        <img src="data:image/png;base64,{{ qr_code }}" class="img-fluid" width="130" alt="Pass QR Code">
+                    </div>
+                    <div class="font-mono text-muted small mt-2" style="font-size:0.7rem;">SCAN AT EGRESS</div>
+                </div>
+            </div>
+
+            <div class="border-top border-bottom py-3 d-flex justify-content-between align-items-center bg-light px-4 rounded-3 font-mono small">
+                <div>
+                    <div class="text-muted" style="font-size:0.7rem;">VEHICLE</div>
+                    <strong>{{ pass_data.Vehicle_Number if pass_data.Vehicle_Number else 'NO VEHICLE' }}</strong>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.7rem;">BAY SLOT</div>
+                    <span class="badge bg-primary">{{ pass_data.Parking_Slot if pass_data.Parking_Slot else 'N/A' }}</span>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.7rem;">ALLOWED TIME</div>
+                    <strong>{{ pass_data.Expected_Duration_Hours }} HOURS</strong>
+                </div>
+            </div>
+
+            <div class="text-center mt-3 text-muted small font-mono" style="font-size:0.75rem;">
+                Property of TruGate Smart Access Ecosystem • Automated Verification
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button class="btn btn-gradient px-4 me-2" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Digital Pass
+            </button>
+            <a href="/" class="btn btn-light border px-4">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

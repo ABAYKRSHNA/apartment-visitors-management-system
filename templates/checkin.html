@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="glass-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
+                <div class="rounded-3 p-2.5" style="background: var(--tg-gradient-primary); color: #fff;">
+                    <i class="bi bi-person-badge-fill fs-3"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold mb-0 text-dark">Gate Clearance Protocol</h4>
+                    <small class="text-muted font-mono">AUTHORIZED OFFICER: <strong class="text-dark">{{ session.get('guard_name') }}</strong></small>
+                </div>
+            </div>
+
+            <form action="/checkin" method="POST">
+                <!-- 1. Identity -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge rounded-circle bg-primary text-white" style="width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem;">1</span>
+                    <h6 class="fw-bold text-uppercase small text-muted font-mono mb-0" style="letter-spacing: 0.5px;">Visitor Profile Details</h6>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Full Name</label>
+                        <input type="text" name="visitor_name" class="form-control rounded-3 p-2.5" placeholder="e.g. Ramesh Verma" required>
+                    </div>
+
+                    <!-- Phone Number with 10-digit hard cutoff and numeric filter -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Mobile Number (10 Digits)</label>
+                        <input type="tel" 
+                               name="visitor_phone" 
+                               class="form-control rounded-3 font-mono p-2.5" 
+                               placeholder="e.g. 9876543210" 
+                               maxlength="10" 
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);" 
+                               pattern="[0-9]{10}" 
+                               title="Please enter exactly 10 digits" 
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Government ID Type</label>
+                        <select name="id_type" class="form-select rounded-3 p-2.5" required>
+                            <option value="Aadhaar">Aadhaar Card</option>
+                            <option value="Driving License">Driving License</option>
+                            <option value="Voter ID">Voter ID</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Other">Corporate / Student ID</option>
+                        </select>
+                    </div>
+
+                    <!-- ID Serial Number with 16-character cutoff and uppercase formatting -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">ID Serial Number (Max 16 Characters)</label>
+                        <input type="text" 
+                               name="id_number" 
+                               class="form-control rounded-3 font-mono p-2.5" 
+                               placeholder="e.g. 5432-8765-1098" 
+                               maxlength="16" 
+                               oninput="this.value = this.value.slice(0, 16).toUpperCase();" 
+                               required>
+                    </div>
+                </div>
+
+                <!-- 2. Destination -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge rounded-circle bg-primary text-white" style="width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem;">2</span>
+                    <h6 class="fw-bold text-uppercase small text-muted font-mono mb-0" style="letter-spacing: 0.5px;">Campus Destination & Clearance</h6>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Destination Resident Host</label>
+                        <select name="resident_id" class="form-select rounded-3 p-2.5" required>
+                            <option value="">-- Choose Host Resident --</option>
+                            {% for r in residents %}
+                                <option value="{{ r.Resident_ID }}">{{ r.Name }} (Flat {{ r.Flat_Number }}, {{ r.Block_Name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-secondary">Clearance Gate</label>
+                        <select name="gate_no" class="form-select rounded-3 p-2.5" required>
+                            <option value="Gate 1">Gate 1 (North Main)</option>
+                            <option value="Gate 2">Gate 2 (South Service)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold text-secondary">Purpose of Visit</label>
+                        <input type="text" name="purpose" class="form-control rounded-3 p-2.5" placeholder="Delivery, Guest, Maintenance" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Max Hours Allowed</label>
+                        <input type="number" name="expected_duration" class="form-control rounded-3 font-mono p-2.5" value="2" min="1" max="12">
+                    </div>
+                </div>
+
+                <!-- 3. Vehicle -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge rounded-circle bg-secondary text-white" style="width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem;">3</span>
+                    <h6 class="fw-bold text-uppercase small text-muted font-mono mb-0" style="letter-spacing: 0.5px;">Vehicle & Parking Assignment (Optional)</h6>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Vehicle Number</label>
+                        <input type="text" name="vehicle_number" class="form-control rounded-3 font-mono p-2.5" placeholder="e.g. KA-01-XY-5678" maxlength="15" oninput="this.value = this.value.toUpperCase();">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Vehicle Type</label>
+                        <select name="vehicle_type" class="form-select rounded-3 p-2.5">
+                            <option value="">No Vehicle</option>
+                            <option value="2-Wheeler">2-Wheeler</option>
+                            <option value="4-Wheeler">4-Wheeler</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-secondary">Assigned Parking Bay</label>
+                        <input type="text" name="parking_slot" class="form-control rounded-3 font-mono p-2.5" placeholder="e.g. P-12" maxlength="8" oninput="this.value = this.value.toUpperCase();">
+                    </div>
+                </div>
+
+                <div class="text-end pt-3 border-top d-flex justify-content-end align-items-center gap-2">
+                    <a href="/" class="btn btn-light border px-4 py-2 rounded-3 text-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-gradient px-4 py-2.5">
+                        <i class="bi bi-shield-lock me-1"></i> Issue Access Pass
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
